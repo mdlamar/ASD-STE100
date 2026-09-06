@@ -19,6 +19,29 @@ episode's cross-model test:
 STE was best or tied-best on every model tested. Scores are linter violations
 per 100 words — lower is cleaner.
 
+## Field results
+
+The kit has been applied end-to-end on real technical prose, not just the test
+fixtures. One field result: a long, multi-section technical proposal rewritten
+with the skill dropped its score by roughly 3.7x, with every em dash removed
+and no change to the numbers or the structure.
+
+| Document | Words | Score (per 100w) | Change |
+|---|---|---|---|
+| Original draft | 683 | 2.20 | baseline |
+| STE-revised draft | 681 | 0.59 | ~3.7x lower |
+
+The repo fixtures show the same shape of result:
+
+```bash
+$ ste-lint tests/sloppy.md tests/clean.md
+sloppy.md   words=152 total= 34 per100w= 22.37
+clean.md    words= 97 total=  0 per100w=  0.00
+```
+
+Scores reproduce on any machine with Python 3. The delta between two lint runs
+is the signal.
+
 ## What is in the repo
 
 | Path | What it is |
