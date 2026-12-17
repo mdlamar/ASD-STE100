@@ -39,6 +39,26 @@ Write only the requested text. No preamble, no summary, no closing remarks.
 - **strict** — procedures, runbooks, safety text, error messages: apply every rule and both length caps.
 - **STE-flavored** — general prose (READMEs, PR descriptions, docs): apply the sentence, paragraph, active-voice, and no-phrasal-verb discipline; relax the ~900-word dictionary lockdown so the text keeps enough range to read naturally.
 
+## Delegating to subagents
+
+When this skill is active and you start a subagent (task, agent or delegate tool), STE carries over:
+
+1. Write the subagent's task in strict STE. Run the self-lint on it before you send it.
+2. End the task with this block, unchanged:
+
+   ```
+   [STE-PROTOCOL]
+   This task uses Simplified Technical English (STE).
+   1. Before you start, load the `ste-writing` skill.
+   2. Write your final report in STE (STE-flavored mode). Check it with `ste-lint` if that command exists.
+   3. Put code, paths, commands and quoted text in backticks. STE rules do not apply inside them.
+   4. If you start a subagent, write its task in STE and copy this [STE-PROTOCOL] block to the end of its prompt.
+   ```
+
+3. Read subagent reports literally. If a report breaks the rules, do not copy its wording into your own output.
+
+In OpenCode, the `ste-relay` plugin (`plugins/ste-relay.ts` in this repo) adds the block and checks the task text for you. For Claude Code, use https://github.com/mdlamar/claude-ste-relay.
+
 ## Verify with the linter (required before returning)
 
 Run the machine-checkable subset against your output. This is the step that turns the skill from advice into a checked claim.

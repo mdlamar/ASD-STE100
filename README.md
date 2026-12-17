@@ -19,6 +19,29 @@ episode's cross-model test:
 STE was best or tied-best on every model tested. Scores are linter violations
 per 100 words — lower is cleaner.
 
+## STE down the subagent chain
+
+Other STE skills stop at the first agent. The main agent writes clean STE, then
+starts a subagent with a loose task, and the subagent's report brings the slop
+back. This kit carries the rule down the chain:
+
+1. When `ste-writing` is active, the parent writes each subagent task in strict
+   STE and ends it with an `[STE-PROTOCOL]` block.
+2. The block tells the subagent to load the skill, report in STE, and copy the
+   same block into the task of any subagent it starts. The rule reaches every
+   level.
+3. The `ste-relay` plugin enforces it. It lints each task that the parent sends
+   to the `task` tool. The first try with problems is refused with the list, so
+   the parent rewrites it. The next try goes through with the block added. It
+   cannot loop.
+
+The plugin turns on when the agent loads `ste-writing`, or when you write
+`#ste`, "no slop", "be concise", "plain english" or "simplified technical
+english". `#nost` turns it off. Sessions without STE are not touched.
+
+For Claude Code, the same relay is a plugin with a `PreToolUse` hook on the
+Agent tool: [mdlamar/claude-ste-relay](https://github.com/mdlamar/claude-ste-relay).
+
 ## Field results
 
 The kit has been applied end-to-end on real technical prose, not just the test
@@ -48,7 +71,8 @@ is the signal.
 |---|---|
 | `skill/ste-writing/SKILL.md` | The opencode skill: two modes (strict for procedures/errors, STE-flavored for prose), with a mandatory `ste-lint` verification step before returning text |
 | `scripts/ste-lint.py` | The heuristic anti-slop linter — the machine-checkable subset of STE. Deterministic; the score delta between two texts is the signal |
-| `install.sh` | Installs the skill + linter globally for all opencode sessions |
+| `plugins/ste-relay.ts` | The opencode plugin that checks subagent tasks and passes the `[STE-PROTOCOL]` block down the chain |
+| `install.sh` | Installs the skill, linter and relay plugin globally for all opencode sessions |
 | `tests/` | Sloppy vs. clean sample texts used to verify the linter |
 
 Not a certified STE checker. The judgment rules of ASD-STE100 need a human;
@@ -65,6 +89,7 @@ This links (or with `--copy`, copies):
 
 - `~/.config/opencode/skill/ste-writing/SKILL.md` — global opencode skill
 - `~/.local/bin/ste-lint` — the linter, on PATH
+- `~/.config/opencode/plugins/ste-relay.ts` — the subagent relay plugin
 
 Quit and restart opencode so the skill loads. Symlinked installs stay fresh
 when you `git pull` this repo.
